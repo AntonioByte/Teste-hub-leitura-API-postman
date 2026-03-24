@@ -1,0 +1,397 @@
+{
+  "info": {
+    "_postman_id": "a374783e-8275-479b-a466-cf6e1c8053b4",
+    "name": "Hub de Leitura",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "18571204"
+  },
+  "item": [
+    {
+      "name": "Catálogo de Livros",
+      "item": [
+        {
+          "name": "Listar livros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books?available=true&limit=20&offset=0&orderBy=title&order=ASC",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "available",
+                  "value": "true"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "orderBy",
+                  "value": "title"
+                },
+                {
+                  "key": "order",
+                  "value": "ASC"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar livro sem token de acesso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code é 401.\", function () {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});\r",
+                  "pm.test(\"Deve apresentar a mensagem de Token de acesso necessário.\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"Token de acesso necessário\");\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"O Cortiço - Editado\",\r\n  \"author\": \"Aluísio Azevedo - Editado\",\r\n  \"description\": \"Romance naturalista que retrata a vida em um cortiço - Editado\",\r\n  \"category\": \"Literatura Brasileira - Editado\",\r\n  \"editor\": \"Editora Ática - Editado\",\r\n  \"language\": \"Português - Editado\",\r\n  \"publication_year\": 1891,\r\n  \"pages\": 312,\r\n  \"format\": \"Digital\",\r\n  \"total_copies\": 10,\r\n  \"available_copies\": 6\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{idLivro}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{idLivro}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logar com o usuário admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const tokenGerado = pm.response.json().token_for_swagger;\r",
+                  "pm.environment.set(\"token\", tokenGerado);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{emailAdmin}}\",\r\n  \"password\": \"{{senhaAdmin}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Adicionar novo livro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const idRetornado = pm.response.json().book.id;\r",
+                  "pm.environment.set(\"idLivro\", idRetornado);\r",
+                  "\r",
+                  "pm.test(\"Status code é 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Deve apresentar a mensagem de sucesso.\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"Livro criado com sucesso.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"O Cortiço\",\r\n  \"author\": \"Aluísio Azevedo\",\r\n  \"description\": \"Romance naturalista que retrata a vida em um cortiço\",\r\n  \"category\": \"Literatura Brasileira\",\r\n  \"isbn\": \"978-85-260-1320-6\",\r\n  \"editor\": \"Editora Ática\",\r\n  \"language\": \"Português\",\r\n  \"publication_year\": 1890,\r\n  \"pages\": 312,\r\n  \"format\": \"Físico\",\r\n  \"total_copies\": 4,\r\n  \"available_copies\": 4\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar livro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code é 200.\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Deve apresentar a mensagem de sucesso.\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"Livro atualizado com sucesso.\");\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"O Cortiço - Editado\",\r\n  \"author\": \"Aluísio Azevedo - Editado\",\r\n  \"description\": \"Romance naturalista que retrata a vida em um cortiço - Editado\",\r\n  \"category\": \"Literatura Brasileira - Editado\",\r\n  \"editor\": \"Editora Ática - Editado\",\r\n  \"language\": \"Português - Editado\",\r\n  \"publication_year\": 1891,\r\n  \"pages\": 312,\r\n  \"format\": \"Digital\",\r\n  \"total_copies\": 10,\r\n  \"available_copies\": 6\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{idLivro}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{idLivro}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deletar livro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Deve apresentar a mensagem de sucesso.\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"Livro deletado com sucesso.\");\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{idLivro}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{idLivro}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deletar livro inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "pm.test(\"Deve apresentar a mensagem de sucesso.\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"Livro não encontrado.\");\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{idLivro}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{idLivro}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
